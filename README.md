@@ -69,9 +69,16 @@ result file.
 ## Reproducibility notes
 
 **Determinism.** Every random draw is a `numpy.random.default_rng` built from a
-literal seed, so the simulated experiments repeat exactly: two independent runs
-agree on every field to a relative 1e-6, which is the tolerance `run_all.py`
-applies.
+literal seed, so the simulated experiments repeat exactly. A fresh clone run
+against the committed copies agrees on every value: 14 of the 15 files come back
+identical after parsing, and the exception is the wall-clock block described
+below. `run_all.py` still allows a relative 1e-6 on floating point, because a
+different BLAS or interpreter is entitled to reorder a sum.
+
+**Line endings.** The committed JSON is stored with LF (see `.gitattributes`).
+On Windows, Python writes CRLF, so `git status` will list `results/*.json` as
+modified after a run even though every value is identical; `git checkout --
+results` restores them. On Linux and macOS a run leaves no diff at all.
 
 **Wall-clock fields.** `results/observer_rls_results.json` carries the per-sample
 timings measured when the manuscript was written (57.6 ms for the batch
