@@ -52,6 +52,18 @@ OUTPUT = {
     "validate_l2_esr3": "esr3_rate_sweep.json",
     "validate_l2": "esr2_l2_validation.json",
     "probe_zero_bias_comma": "comma_zero_bias.json",
+    # the experiment scripts; detent_recovery comes before ff_gain, which reads it
+    "exp_static_baselines": "static_baselines.json",
+    "exp_mc_zero": "mc_zero_positions.json",
+    "exp_detent_recovery": "detent_recovery.json",
+    "exp_joint_robust": "joint_robustness.json",
+    "exp_dropout": "dropout.json",
+    "exp_drift": "drift_tracking.json",
+    "exp_cost": "cost.json",
+    "exp_recursion_cost": "recursion_cost.json",
+    "exp_ctrl_envelope": "ctrl_envelope.json",
+    "exp_ff_band": "ff_band.json",
+    "exp_ff_gain": "ff_gain.json",
 }
 
 SIM = [
@@ -65,6 +77,17 @@ SIM = [
     "mvp_zero_observer",
     "verify_theorem_bounds",
     "eso_vs_force",
+    "exp_static_baselines",
+    "exp_mc_zero",
+    "exp_detent_recovery",
+    "exp_joint_robust",
+    "exp_dropout",
+    "exp_drift",
+    "exp_cost",
+    "exp_recursion_cost",
+    "exp_ctrl_envelope",
+    "exp_ff_band",
+    "exp_ff_gain",
 ]
 
 EXT = [
@@ -84,8 +107,21 @@ NEEDS = {
 }
 
 # Wall-clock fields.  Reproducible in order of magnitude only.
-VOLATILE_KEY = ("t_estimate_ms", "t_feed_ms", "elapsed_ms", "runtime_ms", "wall_ms")
+VOLATILE_KEY = ("t_estimate_ms", "t_feed_ms", "elapsed_ms", "runtime_ms",
+                "wall_ms", "wall_clock_s", "ms", "ms_min", "us_per_sample",
+                "us_per_step", "slope_ms_per_sample", "intercept_ms",
+                "us_one", "us_three", "ratio", "marginal_per_extra",
+                "bookkeeping")
+# The only field whose volatility has to be decided by its path rather than its
+# name: r2 is a coefficient of determination in most files and a straight-line
+# fit through timings here.
+VOLATILE_PATH = ("exp_cost.fit.",)
 VOLATILE_TOL = 0.60
+# A wall-clock intercept can sit either side of zero, where a relative
+# tolerance is meaningless: 2 ms and -0.1 ms differ by 100 per cent and both
+# mean "no fixed cost", which any machine may return.  Those fields get an
+# absolute budget in the units they are printed in instead.
+VOLATILE_ABS = {"intercept_ms": 5.0}
 
 
 def load(path):
@@ -112,6 +148,10 @@ def walk(a, b, path, diffs, hard, tol):
         if len(a) != len(b):
             hard.append("%s: %d entries against %d" % (path, len(a), len(b)))
             return
+        # Lists are compared in order.  That is only meaningful because the
+        # sweep scripts collect through imap, which yields in the order the
+        # jobs were submitted; with imap_unordered the committed copy would hold
+        # completion order and no rerun could be matched against it.
         for i, (x, y) in enumerate(zip(a, b)):
             walk(x, y, "%s[%d]" % (path, i), diffs, hard, tol)
     elif isinstance(a, bool) or isinstance(b, bool):
@@ -127,13 +167,22 @@ def walk(a, b, path, diffs, hard, tol):
             return
         scale = max(abs(a), abs(b), 1e-12)
         rel = abs(a - b) / scale
-        if path.rsplit(".", 1)[-1] in VOLATILE_KEY:
-            if rel > 1e-9:
+        volatile = (path.rsplit(".", 1)[-1] in VOLATILE_KEY
+                    or any(p in path for p in VOLATILE_PATH))
+        if volatile:
+            key = path.rsplit(".", 1)[-1]
+            budget = VOLATILE_ABS.get(key)
+            if budget is not None:
+                over = abs(a - b) > budget
+                note = "%s: %r against %r (%+.2f, budget %.2f)" % (
+                    path, a, b, b - a, budget)
+            else:
+                over = rel > VOLATILE_TOL
                 note = "%s: %r against %r (relative %.2f)" % (path, a, b, rel)
-                if rel > VOLATILE_TOL:
-                    hard.append(note + "  -- beyond the wall-clock tolerance")
-                else:
-                    diffs.append(note)
+            if over:
+                hard.append(note + "  -- beyond the wall-clock tolerance")
+            elif a != b:
+                diffs.append(note)
             return
         if rel > tol:
             hard.append("%s: %r against %r (relative %.1e)" % (path, a, b, rel))

@@ -1,0 +1,47 @@
+{
+  "rows": [
+    {
+      "v_mm_s": 10.0,
+      "half_N": 157.22164319478057,
+      "sd_N": 0.7760765133936085,
+      "n_bins": 20,
+      "F_f_N": 150.0,
+      "B_rack": 320.0,
+      "predicted_N": 153.2,
+      "zero_err_deg": 0.019488069442487363
+    },
+    {
+      "v_mm_s": 20.0,
+      "half_N": 169.82175980170155,
+      "sd_N": 1.0308129076609485,
+      "n_bins": 20,
+      "F_f_N": 150.0,
+      "B_rack": 320.0,
+      "predicted_N": 156.4,
+      "zero_err_deg": 0.0018255579661263488
+    },
+    {
+      "v_mm_s": 28.0,
+      "half_N": 185.67311298193363,
+      "sd_N": 0.8367171641856321,
+      "n_bins": 20,
+      "F_f_N": 150.0,
+      "B_rack": 320.0,
+      "predicted_N": 158.96,
+      "zero_err_deg": 0.004584791989651234
+    },
+    {
+      "v_mm_s": 40.0,
+      "half_N": 189.38606253199288,
+      "sd_N": 1.9569441595213282,
+      "n_bins": 20,
+      "F_f_N": 150.0,
+      "B_rack": 320.0,
+      "predicted_N": 162.8,
+      "zero_err_deg": -0.021867579783731817
+    }
+  ],
+  "trim": 0.25,
+  "n_bins": 40,
+  "note": "half is measured where the rack travels at 90% of its commanded speed or faster, over the middle half of the stroke; predicted is F_f + B_rack*|v| with the plant values of Table S1"
+}

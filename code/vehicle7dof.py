@@ -102,6 +102,11 @@ class VPar:
     i_max = 25.0      # A, motor current limit
     delta_max = 0.61  # rad, road-wheel angle limit, about 35 deg
 
+    # ---- rack position loop (the plant's own controller, not the paper's) ----
+    k_p = 4.0e5       # N/m
+    k_i = 6.0e6       # N/(m s)
+    k_d = 4000.0      # N/(m/s)
+
     # derived
     @property
     def L(self):
@@ -283,6 +288,7 @@ class Vehicle7DOF:
         vx, vy, r = self.vx, self.vy, self.r
 
         # ---------- steering ----------
+        self.F_motor = 0.0
         if self.mode == "ideal":
             self.x = delta_cmd * p.L_arm
             self.delta = delta_cmd
@@ -294,7 +300,8 @@ class Vehicle7DOF:
                 err = x_ref - self.x
                 self._integ = getattr(self, "_integ", 0.0) + err * dt
                 self._integ = float(np.clip(self._integ, -0.02, 0.02))
-                F_cmd = 4.0e5 * err + 6.0e6 * self._integ - 4000.0 * self.vr
+                F_cmd = (p.k_p * err + p.k_i * self._integ
+                         - p.k_d * self.vr)
             else:
                 F_cmd = 0.0
             # The motor is a hard constraint: an external force passes the same
@@ -302,6 +309,7 @@ class Vehicle7DOF:
             i_cmd = float(np.clip((F_cmd + F_extra) / self.F_PER_A,
                                   -p.i_max, p.i_max))
             F_motor = i_cmd * self.F_PER_A
+            self.F_motor = F_motor
 
             # Sign matters. _aligning_force_on_rack() already returns a force on
             # the rack, carrying its own sign, so it enters with a plus. Writing
@@ -309,7 +317,7 @@ class Vehicle7DOF:
             # pushes away from centre: the position loop still holds the rack,
             # but the identified K comes out negative, the metrics look healthy
             # and the physics is inverted.
-            F_ext = (F_motor - f_cog(self.x) - p.B_rack * self.vr
+            F_ext = (F_motor - f_cog(self.x, p) - p.B_rack * self.vr
                      + self._aligning_force_on_rack(self.Fy))
             # Karnopp stick-slip
             if abs(self.vr) < p.v_stick:

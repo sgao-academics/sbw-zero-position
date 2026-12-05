@@ -4,6 +4,9 @@ figures/
 # third-party data, downloaded per data/README.md
 data/external/
 
+# Figure 1 caches the signals it simulates; deleting it costs a minute
+data/cache/
+
 # run artefacts
 results/*.txt
 results/*.log

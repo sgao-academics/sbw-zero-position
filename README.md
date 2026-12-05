@@ -9,10 +9,13 @@ hand and nothing is transcribed by hand.
 
 ```
 run_all.py        runs every script and compares the outputs with results/
-code/             23 modules: the plant, the observers, the verification scripts
-results/          15 JSON files, one per script -- the committed numbers
+code/             62 files: the plant, the observers, the verification scripts,
+                  the experiment drivers, the seventeen figure scripts, and the
+                  helpers and layout modules they share
+results/          28 JSON files, one per script -- the committed numbers
 data/             third-party datasets, not tracked (see data/README.md)
-figures/          written by the scripts, not tracked: they belong to the manuscript
+figures/          written by the figure scripts, not tracked: they belong to the
+                  manuscript
 ```
 
 `paths.py` resolves everything from the location of the file it lives in, so the
@@ -59,21 +62,75 @@ as skipped, not as passed.
 | `validate_l2_esr3` | `esr3_rate_sweep.json` | Proposition 2 tested on a rate sweep, with the excitation measured first |
 | `validate_l2` | `esr2_l2_validation.json` | the branch decomposition against the ITEAM ESR 2 rig data |
 | `probe_zero_bias_comma` | `comma_zero_bias.json` | is the steering-wheel zero really 0, and does it settle to 0 at standstill, on real driving data |
+| `exp_static_baselines` | `static_baselines.json` | can any resting-reading estimator survive, given five of them from naive to generous on the same stream |
+| `exp_mc_zero` | `mc_zero_positions.json` | what is the distribution of the estimate over measurement realisations, not a single realisation |
+| `exp_detent_recovery` | `detent_recovery.json` | why is the detent amplitude recovered at 65 % rather than at 100 % |
+| `exp_joint_robust` | `joint_robustness.json` | five quantities off nominal at once, sampled by Latin hypercube rather than one at a time |
+| `exp_dropout` | `dropout.json` | what dropout and what duplicated timestamps do to the estimate |
+| `exp_drift` | `drift_tracking.json` | does the estimate follow a zero that creeps over a service interval |
+| `exp_cost` | `cost.json` | what the batch estimator costs as a function of sample count, measured against a 200 us control step |
+| `exp_recursion_cost` | `recursion_cost.json` | does the candidate bank cost three recursions or less: the ratio of three to one, measured on one stream in one process |
+| `exp_ctrl_envelope` | `ctrl_envelope.json` | over what region does the return-to-centre law work, and what happens outside it |
+| `exp_ff_band` | `ff_band.json` | up to what racking speed does the spectral band test stay valid |
+| `exp_ff_gain` | `ff_gain.json` | does the detent feedforward help in closed loop, and at what fraction |
 
 Modules rather than scripts: `vehicle7dof` (plant), `zero_observer` and
 `zero_observer_rls` (the observer, batch and recursive), `rtc_control` (the
-return-to-centre law). Helper scripts `get_iteam`, `fetch_public_datasets` and
+return-to-centre law), `mc_harness` (the Monte Carlo driver the experiment
+scripts share), `parallel` (single-threaded BLAS and the worker count, imported
+before numpy). Helper scripts `get_iteam`, `fetch_public_datasets` and
 `fetch_comma_steering` download or inventory the third-party data; they write no
 result file.
+
+`num_audit.py` writes no result file either: it reads the stored JSON and prints
+each headline number of the manuscript next to the value the data gives, so a
+figure that drifted shows up as `CHECK` rather than as a memory. It is a
+convenience, not part of the chain `run_all.py` verifies.
+
+## Figures
+
+Every figure in the article is drawn by one script in `code/`, and the script is
+named after the figure: `fig07_mc.py` draws Figure 7. The scripts read nothing
+but the JSON in `results/` -- and, for Figure 3, the ESR 2 deposit -- and write
+`figNN_*.pdf` into `figures/`:
+
+```bash
+python code/fig07_mc.py          # one figure
+for f in code/fig*.py; do echo "$f"; done   # the list, in paper order
+```
+
+Two layout modules travel with the package because four of the scripts import
+them: `figlib.py` (Figures 1 and 6) and `figstyle.py` with `palette.py` (Figure
+3). Figures 2, 4 and 5 fall back to `venue_style.py`, which holds the type scale
+and the colour cycle. Nothing is fetched, and no figure is retouched by hand.
+
+Two practical notes. Figure 1 simulates its own signals on first use and caches
+them in `data/cache/`; the cache is an artefact, not data, and deleting it only
+costs a minute. Figure 3 needs the ESR 2 deposit in `data/external/esr2_sbw/`;
+without it the script stops at the first `sio.loadmat`, which is the honest
+outcome, since the deposit is not redistributed here.
 
 ## Reproducibility notes
 
 **Determinism.** Every random draw is a `numpy.random.default_rng` built from a
-literal seed, so the simulated experiments repeat exactly. A fresh clone run
-against the committed copies agrees on every value: 14 of the 15 files come back
-identical after parsing, and the exception is the wall-clock block described
-below. `run_all.py` still allows a relative 1e-6 on floating point, because a
-different BLAS or interpreter is entitled to reorder a sum.
+literal seed, so the simulated experiments repeat exactly. A run against the
+committed copies reproduces every deterministic value in all 28 files; the only
+fields that move are the wall-clock ones described below. `run_all.py` allows a
+relative 1e-6 on floating point, because a different BLAS or interpreter is
+entitled to reorder a sum.
+
+**Figures are reproduced, not stored.** Rebuilding all seventeen on the machine
+described below returns a pixel-identical picture for every one of them, both
+when the figure script is run on its own and when it is run inside a fresh
+clone. That is a stricter test than comparing numbers, because it also catches a
+legend, a panel letter or an axis limit that moved without a number changing.
+
+**Row order.** The sweep scripts collect through `Pool.imap`, which yields in
+the order the jobs were submitted, and the jobs are built by plain nested loops.
+The rows in every JSON therefore sit in a fixed order and `run_all.py` compares
+them position by position. Collecting through `imap_unordered` would have made
+the file record the order in which workers happened to finish, which no rerun
+could be matched against.
 
 **Line endings.** The committed JSON is stored with LF (see `.gitattributes`).
 On Windows, Python writes CRLF, so `git status` will list `results/*.json` as
@@ -88,6 +145,15 @@ listed in `VOLATILE_KEY` inside `run_all.py`, reported separately from the
 deterministic fields, and only counted as a failure if they drift by more than
 60 per cent. Everything else in that file -- the estimator outputs, the residual
 verdicts -- is deterministic and is checked to 1e-6.
+
+`results/cost.json` is the same class of measurement and is listed the same way:
+its slope, intercept, R-squared and single-recursion cost are wall-clock. Fig. 17
+draws them, so a fresh run will move the third digit of the per-sample cost and
+the figure with it; the committed copy is the run the article reports, and
+`git checkout -- results` is what puts it back after a check. The claim that
+survives every run is the shape -- linear in the sample count, about
+2.5 us per sample, some 200 control periods for sixteen thousand samples -- not
+the absolute value.
 
 **Environment the committed copies were produced on.** Python 3.12.13, numpy
 2.4.3, scipy 1.17.1, matplotlib 3.10.9, mat73 0.65, Windows 11, AMD Ryzen 9
