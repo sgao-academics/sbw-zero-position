@@ -1,0 +1,114 @@
+{
+  "passive": {
+    "x_rest_mm": 13.874322627264787,
+    "err_deg": 5.231911574664408,
+    "deadzone_deg": 5.883835819228069
+  },
+  "bidir": {
+    "x0_hat_mm": 5.730538529227706,
+    "err_deg": -0.010835145372430416,
+    "Ff_hat": 162.2485363765682,
+    "Ff_true": 150.0,
+    "ok": true,
+    "n_bins": 97,
+    "resid_rms_N": 2.243720800872724,
+    "bin_w_mm": 1.0,
+    "K_fit": 16420.539656533005
+  },
+  "friction_sweep": [
+    {
+      "Ff": 50.0,
+      "err_deg": -0.004233015190842374,
+      "err_static_deg": 0.13874136599952444,
+      "Ff_hat": 62.24556250935306,
+      "static_bound_deg": 1.9612786064093561
+    },
+    {
+      "Ff": 100.0,
+      "err_deg": -0.006868135428159426,
+      "err_static_deg": 2.6086576123167613,
+      "Ff_hat": 112.36941445945932,
+      "static_bound_deg": 3.9225572128187123
+    },
+    {
+      "Ff": 150.0,
+      "err_deg": -0.01369683065352301,
+      "err_static_deg": 5.063349844927904,
+      "Ff_hat": 162.2463362809745,
+      "static_bound_deg": 5.883835819228069
+    },
+    {
+      "Ff": 220.0,
+      "err_deg": -0.013643112960728768,
+      "err_static_deg": 8.426515583039414,
+      "Ff_hat": 232.1530426869573,
+      "static_bound_deg": 8.629625868201167
+    },
+    {
+      "Ff": 300.0,
+      "err_deg": -0.02103957597753053,
+      "err_static_deg": 8.425199554936693,
+      "Ff_hat": 311.92757057034214,
+      "static_bound_deg": 11.767671638456138
+    }
+  ],
+  "noise_sweep": [
+    {
+      "noise_scale": 1.0,
+      "sigma_um": 5.0,
+      "err_deg": -0.010599336272506445,
+      "Ff_hat": 162.21657963096013
+    },
+    {
+      "noise_scale": 5.0,
+      "sigma_um": 25.0,
+      "err_deg": -0.007699235932012138,
+      "Ff_hat": 162.25404953038048
+    },
+    {
+      "noise_scale": 20.0,
+      "sigma_um": 100.0,
+      "err_deg": -0.005140545710221114,
+      "Ff_hat": 162.0828832547978
+    },
+    {
+      "noise_scale": 50.0,
+      "sigma_um": 250.0,
+      "err_deg": -0.03515007181754866,
+      "Ff_hat": 161.66589392438723
+    }
+  ],
+  "zero_sweep": [
+    {
+      "x0_true_deg": -4.5,
+      "x0_hat_deg": -4.503899614840634,
+      "err_deg": -0.003899614840633764
+    },
+    {
+      "x0_true_deg": 0.0,
+      "x0_hat_deg": -0.002563423939794167,
+      "err_deg": -0.002563423939794167
+    },
+    {
+      "x0_true_deg": 3.7,
+      "x0_hat_deg": 3.6895743305092465,
+      "err_deg": -0.01042566949075362
+    },
+    {
+      "x0_true_deg": 6.2,
+      "x0_hat_deg": 6.185262019469833,
+      "err_deg": -0.014737980530167519
+    }
+  ],
+  "meta": {
+    "note": "feasibility probe: an upper bound on what the observer can achieve, not a calibration result",
+    "x0_true_deg": 3.7,
+    "K_N_m": 16412.069183183943,
+    "deadzone_deg": 5.883835819228069,
+    "static_bound_deg": 5.883835819228069,
+    "dt": 0.0002,
+    "T": 10.0,
+    "v_max": 0.1,
+    "filter": "Karnopp stiction + viscous damping"
+  }
+}

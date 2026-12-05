@@ -1,0 +1,7 @@
+# Keep the checkout identical on every platform: the results are compared
+# byte for byte, and a CRLF round trip would show up as a spurious diff.
+* text=auto eol=lf
+*.py   text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.cff  text eol=lf

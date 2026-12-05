@@ -1,0 +1,81 @@
+{
+ "cases": [
+  {
+   "tag": "A  full stroke +-40 mm",
+   "err_deg": 0.0037622096249898436,
+   "sigma_deg": 0.009587153807061134,
+   "K": 16414.23439101835,
+   "lam_mm": 0.524,
+   "A1": 15.491398587533448,
+   "span_mm": 79.54685205520704,
+   "n": 16316,
+   "extra": ""
+  },
+  {
+   "tag": "B  dither +-2 mm at x0, 1 Hz",
+   "err_deg": 0.025362176981390417,
+   "sigma_deg": 0.01173381726550373,
+   "K": 28400.820662985185,
+   "lam_mm": 0.524,
+   "A1": 32.586970791817656,
+   "span_mm": 9.011005494312029,
+   "n": 17178,
+   "extra": ""
+  },
+  {
+   "tag": "C  dither +-2 mm, 8 mm away",
+   "err_deg": 2.6492422097422685,
+   "sigma_deg": 0.029978314368096615,
+   "K": 33599.602342812126,
+   "lam_mm": 0.50304,
+   "A1": 25.035241191592224,
+   "span_mm": 4.142729348904362,
+   "n": 16141,
+   "extra": ""
+  },
+  {
+   "tag": "D  dither +-0.5 mm at x0, 1.5 Hz",
+   "err_deg": 0.22748908469449067,
+   "sigma_deg": 0.025452333684202504,
+   "K": 19298.931054070268,
+   "lam_mm": 0.6078400000000002,
+   "A1": 41.43296786273218,
+   "span_mm": 7.541230298322391,
+   "n": 13312,
+   "extra": ""
+  },
+  {
+   "tag": "E  dither +-2 mm at x0, 4 Hz",
+   "failed": true,
+   "reason": "residual or slope test failed",
+   "n": 9513,
+   "span_mm": 9.412155676746474,
+   "err_deg": NaN,
+   "K": NaN,
+   "sigma_deg": NaN,
+   "lam_mm": NaN,
+   "A1": NaN
+  },
+  {
+   "tag": "F  dither +-2 mm at x0, 10 Hz",
+   "failed": true,
+   "reason": "residual or slope test failed",
+   "n": 4405,
+   "span_mm": 8.658687296433449,
+   "err_deg": NaN,
+   "K": NaN,
+   "sigma_deg": NaN,
+   "lam_mm": NaN,
+   "A1": NaN
+  }
+ ],
+ "K_true": 16412.069183183943,
+ "verdicts": {
+  "A  full stroke +-40 mm": true,
+  "B  dither +-2 mm at x0, 1 Hz": false,
+  "C  dither +-2 mm, 8 mm away": false,
+  "D  dither +-0.5 mm at x0, 1.5 Hz": false,
+  "E  dither +-2 mm at x0, 4 Hz": false,
+  "F  dither +-2 mm at x0, 10 Hz": false
+ }
+}

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite them."
+title: "Zero-position observation and return-to-centre control for hand-wheel-free steer-by-wire"
+type: software
+authors:
+  - family-names: Gao
+    given-names: Shuaidong
+    orcid: "https://orcid.org/0009-0004-5641-3581"
+    affiliation: "Chongqing Institute of Foreign Studies"
+repository-code: "https://github.com/sgao-academics/sbw-zero-position"
+license: MIT
+keywords:
+  - steer-by-wire
+  - zero-position observation
+  - return-to-centre
+  - vehicle dynamics
+  - system identification
+date-released: "2026-12-05"

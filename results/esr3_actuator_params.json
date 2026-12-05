@@ -1,0 +1,12 @@
+{
+ "torsion_bar_Nm_per_rad": 105.77858251105174,
+ "torsion_bar_R2": 0.9946657646962817,
+ "ratio_rad_per_m": 102.7192483315257,
+ "ratio_deg_per_mm": 5.885379404152646,
+ "rack_mm_per_wheel_rev": 61.16852887105099,
+ "ratio_R2": 0.9999816960179149,
+ "rack_force_range_N": [
+  -999.8999999999942,
+  1206.0
+ ]
+}

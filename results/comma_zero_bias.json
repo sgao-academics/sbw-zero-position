@@ -1,0 +1,18 @@
+{
+  "source": "commaSteeringControl GENESIS_G70_2018 (MIT)",
+  "filter": "vEgo<0.5 m/s, steeringPressed=False, |angle|<180deg",
+  "n_samples": 839,
+  "median_deg": -0.10000000149011612,
+  "percentiles_5_25_75_95": [
+    -7.599999904632568,
+    -7.599999904632568,
+    -0.10000000149011612,
+    1.899999976158142,
+    4.300000190734863
+  ],
+  "mean_deg": -1.0094111375002202,
+  "sd_deg": 4.602610604257923,
+  "frac_gt_1deg": 0.5816448152562574,
+  "frac_gt_3deg": 0.5232419547079857,
+  "note": "probe only - real-road EPS data, steering wheel angle from EPS sensor"
+}

@@ -1,0 +1,8 @@
+# Simulated group: nothing else is needed.
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+
+# External group only: reads the ITEAM ESR 3 .mat captures, which are v7.3
+# (HDF5) and scipy.io.loadmat cannot open.
+mat73>=0.6
